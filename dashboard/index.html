@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Emergencias | Clínica San José</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            clinic: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+              ink: '#0b1f1c',
+              paper: '#f4faf8',
+              alert: '#b91c1c',
+              warn: '#b45309',
+              ok: '#15803d',
+            }
+          },
+          fontFamily: {
+            display: ['"Source Serif 4"', 'Georgia', 'serif'],
+            sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(13, 148, 136, 0.12), transparent 55%),
+        radial-gradient(900px 400px at 100% 0%, rgba(185, 28, 28, 0.08), transparent 50%),
+        linear-gradient(180deg, #eef7f4 0%, #f7fbf9 40%, #eef2f0 100%);
+    }
+    .pulse-critical {
+      animation: pulseBorder 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(185, 28, 28, 0); }
+    }
+    .row-enter {
+      animation: fadeUp 0.35s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans text-clinic-ink antialiased min-h-screen">
+  <header class="border-b border-teal-900/10 bg-white/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-mono uppercase tracking-[0.18em] text-clinic-700">Clínica San José · Sala de Emergencias</p>
+        <h1 class="font-display text-2xl sm:text-3xl text-clinic-900 leading-tight">Centro de mando clínico</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-sm">
+        <div class="rounded-lg bg-clinic-ink text-white px-3 py-2 font-mono">
+          <span class="opacity-70">Snapshot</span>
+          <span id="clock" class="ml-2">15/07/2026 03:45</span>
+        </div>
+        <div class="rounded-lg border border-teal-800/15 bg-white px-3 py-2">
+          Operador: <strong>ADMIN</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- KPIs -->
+    <section aria-label="Indicadores clave" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <article class="rounded-2xl bg-white border border-teal-900/10 p-4 shadow-sm">
+        <p class="text-xs uppercase tracking-wide text-slate-500">Pacientes en sala</p>
+        <p class="mt-1 font-display text-3xl" id="kpi-total">12</p>
+        <p class="text-xs text-slate-500 mt-1">Visible ahora</p>
+      </article>
+      <article class="rounded-2xl bg-red-50 border border-red-200 p-4 shadow-sm pulse-critical">
+        <p class="text-xs uppercase tracking-wide text-red-700">Críticos / graves</p>
+        <p class="mt-1 font-display text-3xl text-clinic-alert" id="kpi-critical">0</p>
+        <p class="text-xs text-red-700/80 mt-1">Prioridad inmediata</p>
+      </article>
+      <article class="rounded-2xl bg-amber-50 border border-amber-200 p-4 shadow-sm">
+        <p class="text-xs uppercase tracking-wide text-amber-800">Candidatos a alta</p>
+        <p class="mt-1 font-display text-3xl text-clinic-warn" id="kpi-discharge">0</p>
+        <p class="text-xs text-amber-800/80 mt-1">Liberar camas</p>
+      </article>
+      <article class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 shadow-sm">
+        <p class="text-xs uppercase tracking-wide text-emerald-800">Médicos disponibles</p>
+        <p class="mt-1 font-display text-3xl text-clinic-ok" id="kpi-doctors">1</p>
+        <p class="text-xs text-emerald-800/80 mt-1">De 3 en guardia</p>
+      </article>
+    </section>
+
+    <!-- Resources + filters -->
+    <section class="grid lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 rounded-2xl bg-white border border-teal-900/10 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-display text-xl text-clinic-900">Flujo de pacientes</h2>
+            <p class="text-sm text-slate-500">Ordenados por severidad · semáforos de decisión rápida</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="search" type="search" placeholder="Buscar paciente o ID…"
+              class="rounded-lg border border-slate-200 px-3 py-2 text-sm min-w-[180px] focus:outline-none focus:ring-2 focus:ring-clinic-600" />
+            <select id="filter-estado"
+              class="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-clinic-600">
+              <option value="ALL">Todos los estados</option>
+              <option value="CRITICO">Crítico</option>
+              <option value="GRAVE">Grave</option>
+              <option value="MODERADO">Moderado</option>
+              <option value="LEVE">Leve</option>
+            </select>
+            <label class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm cursor-pointer">
+              <input id="filter-alertas" type="checkbox" class="accent-clinic-700" />
+              Solo alertas vitales
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-4 text-xs">
+          <span class="inline-flex items-center gap-1 rounded-full bg-red-100 text-red-800 px-2.5 py-1">🔴 Crítico</span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-orange-100 text-orange-800 px-2.5 py-1">🟠 Grave</span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 px-2.5 py-1">🟡 Moderado</span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-1">🟢 Leve</span>
+        </div>
+
+        <div id="patient-list" class="space-y-3"></div>
+        <p id="empty-state" class="hidden text-center text-slate-500 py-10">No hay pacientes con esos filtros.</p>
+      </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-2xl bg-clinic-ink text-white p-5 shadow-sm">
+          <h2 class="font-display text-xl">Recursos</h2>
+          <p class="text-sm text-white/70 mb-4">Disponibilidad en tiempo real</p>
+          <ul class="space-y-3 text-sm" id="resources"></ul>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-teal-900/10 p-5 shadow-sm">
+          <h2 class="font-display text-xl text-clinic-900">Médicos de guardia</h2>
+          <ul class="mt-3 space-y-2 text-sm" id="doctors"></ul>
+        </div>
+
+        <div class="rounded-2xl border border-dashed border-clinic-700/30 bg-clinic-50 p-4 text-sm">
+          <p class="font-semibold text-clinic-800">Acciones prioritarias</p>
+          <ol class="mt-2 list-decimal list-inside space-y-1 text-slate-700" id="actions"></ol>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-8 text-xs text-slate-500">
+    Rediseño académico · Johan Guzmán · Datos del caso Clínica San José (15/07/2026 03:45)
+  </footer>
+
+  <script>
+    const SEVERITY_ORDER = { CRITICO: 0, GRAVE: 1, MODERADO: 2, LEVE: 3 };
+
+    const patients = [
+      { id: 'PAC001', name: 'Pérez, Juan', age: 45, estado: 'GRAVE', sys: 180, dia: 110, temp: 38.5, ingreso: '14/07 23:30', note: 'Dolor torácico intenso, posible IAM. ECG pendiente (equipo en piso 3). Espera cama.', action: 'Priorizar ECG + cama observación' },
+      { id: 'PAC002', name: 'López, María', age: 28, estado: 'LEVE', sys: 120, dia: 80, temp: 36.8, ingreso: '15/07 02:15', note: 'Cefalea migrañosa, analgésico indicado, espera alta.', action: 'Alta médica' },
+      { id: 'PAC003', name: 'Gómez, Carlos', age: 62, estado: 'CRITICO', sys: 90, dia: 50, temp: 39.1, ingreso: '15/07 03:00', note: 'Trauma craneoencefálico por accidente. Requiere UCI. Sin cama UCI libre.', action: 'Traslado UCI / gestionar cama' },
+      { id: 'PAC004', name: 'Andrade, Luis', age: 70, estado: 'MODERADO', sys: 150, dia: 90, temp: 37.2, ingreso: '15/07 01:10', note: 'Crisis hipertensiva en observación, estabilizando.', action: 'Mantener observación' },
+      { id: 'PAC005', name: 'Castro, Ana', age: 8, estado: 'GRAVE', sys: 100, dia: 60, temp: 40.2, ingreso: '15/07 03:10', note: 'Convulsión febril pediátrica. Medidas físicas aplicadas, exámenes pendientes.', action: 'Control fiebre + labs urgentes' },
+      { id: 'PAC006', name: 'Valencia, Pedro', age: 35, estado: 'LEVE', sys: 115, dia: 75, temp: 36.5, ingreso: '15/07 03:25', note: 'Dolor tobillo derecho, sospecha esguince, RX solicitada.', action: 'Esperar RX / posible alta' },
+      { id: 'PAC007', name: 'Mejía, Sofía', age: 55, estado: 'CRITICO', sys: 70, dia: 40, temp: 35.8, ingreso: '15/07 03:30', note: 'Shock séptico. Noradrenalina iniciada. Transferir a críticos.', action: 'Transferir a críticos YA' },
+      { id: 'PAC008', name: 'Ruiz, Jorge', age: 19, estado: 'MODERADO', sys: 130, dia: 85, temp: 37.0, ingreso: '15/07 02:45', note: 'Sutura mano derecha por corte con vidrio. Espera alta.', action: 'Alta tras sutura' },
+      { id: 'PAC009', name: 'Ramírez, Elena', age: 40, estado: 'GRAVE', sys: 140, dia: 95, temp: 39.0, ingreso: '15/07 01:30', note: 'Asma severa exacerbada, nebulización en curso.', action: 'Reevaluar vía aérea' },
+      { id: 'PAC010', name: 'Herrera, Lucía', age: 67, estado: 'LEVE', sys: 135, dia: 85, temp: 36.2, ingreso: '15/07 03:35', note: 'Dolor de espalda crónico, paciente ambulatorio.', action: 'Alta ambulatoria' },
+      { id: 'PAC011', name: 'Mendoza, Raúl', age: 23, estado: 'MODERADO', sys: 120, dia: 70, temp: 38.0, ingreso: '15/07 02:00', note: 'Dolor fosa ilíaca derecha, sospecha apendicitis, ecografía pendiente.', action: 'Priorizar ecografía' },
+      { id: 'PAC012', name: 'Loor, Diana', age: 50, estado: 'CRITICO', sys: 85, dia: 55, temp: 36.0, ingreso: '15/07 03:40', note: 'Intoxicación por sustancia desconocida, alteración de conciencia.', action: 'Estabilizar + críticos/UCI' },
+    ];
+
+    const resources = [
+      { label: 'Camas observación', free: 0, total: 10, level: 'crit' },
+      { label: 'Camas críticos (emergencias)', free: 0, total: 3, level: 'crit' },
+      { label: 'Camas UCI general', free: 1, total: 8, level: 'warn' },
+    ];
+
+    const doctors = [
+      { name: 'Dr. Cevallos', status: 'OCUPADO' },
+      { name: 'Dra. Ortiz', status: 'OCUPADO' },
+      { name: 'Dr. Macías', status: 'DISPONIBLE' },
+    ];
+
+    function vitalAlert(p) {
+      const bpAlert = p.sys >= 140 || p.sys <= 90 || p.dia >= 90 || p.dia <= 50;
+      const tempAlert = p.temp >= 38.0 || p.temp <= 36.0;
+      return bpAlert || tempAlert;
+    }
+
+    function badge(estado) {
+      const map = {
+        CRITICO: { emoji: '🔴', cls: 'bg-red-100 text-red-800 border-red-200' },
+        GRAVE: { emoji: '🟠', cls: 'bg-orange-100 text-orange-800 border-orange-200' },
+        MODERADO: { emoji: '🟡', cls: 'bg-amber-100 text-amber-900 border-amber-200' },
+        LEVE: { emoji: '🟢', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+      };
+      return map[estado];
+    }
+
+    function borderClass(estado) {
+      return {
+        CRITICO: 'border-l-red-600 pulse-critical',
+        GRAVE: 'border-l-orange-500',
+        MODERADO: 'border-l-amber-400',
+        LEVE: 'border-l-emerald-500',
+      }[estado];
+    }
+
+    function renderResources() {
+      const el = document.getElementById('resources');
+      el.innerHTML = resources.map(r => {
+        const pct = Math.round((r.free / r.total) * 100);
+        const color = r.level === 'crit' ? 'bg-red-400' : 'bg-amber-400';
+        return `
+          <li>
+            <div class="flex justify-between mb-1">
+              <span>${r.label}</span>
+              <span class="font-mono">${r.free}/${r.total}</span>
+            </div>
+            <div class="h-2 rounded-full bg-white/15 overflow-hidden">
+              <div class="${color} h-full" style="width:${Math.max(pct, 4)}%"></div>
+            </div>
+          </li>`;
+      }).join('');
+    }
+
+    function renderDoctors() {
+      document.getElementById('doctors').innerHTML = doctors.map(d => {
+        const ok = d.status === 'DISPONIBLE';
+        return `<li class="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2">
+          <span>${d.name}</span>
+          <span class="text-xs font-semibold ${ok ? 'text-emerald-700' : 'text-amber-700'}">${ok ? '🟢 Disponible' : '🟡 Ocupado'}</span>
+        </li>`;
+      }).join('');
+    }
+
+    function renderActions(list) {
+      const critical = list.filter(p => p.estado === 'CRITICO').slice(0, 3);
+      const discharge = list.filter(p => p.estado === 'LEVE' || (p.estado === 'MODERADO' && /alta/i.test(p.action))).slice(0, 2);
+      const items = [
+        ...critical.map(p => `${p.name}: ${p.action}`),
+        resources[2].free === 1 ? 'Asignar la única cama UCI disponible con criterio clínico' : null,
+        ...discharge.map(p => `Liberar cama: ${p.name}`),
+      ].filter(Boolean).slice(0, 5);
+      document.getElementById('actions').innerHTML = items.map(i => `<li>${i}</li>`).join('');
+    }
+
+    function updateKpis(list) {
+      document.getElementById('kpi-total').textContent = list.length;
+      document.getElementById('kpi-critical').textContent =
+        list.filter(p => p.estado === 'CRITICO' || p.estado === 'GRAVE').length;
+      document.getElementById('kpi-discharge').textContent =
+        list.filter(p => p.estado === 'LEVE' || /alta/i.test(p.action)).length;
+      document.getElementById('kpi-doctors').textContent =
+        doctors.filter(d => d.status === 'DISPONIBLE').length;
+    }
+
+    function card(p) {
+      const b = badge(p.estado);
+      const alert = vitalAlert(p);
+      return `
+        <article class="row-enter rounded-xl bg-clinic-paper border border-teal-900/10 border-l-4 ${borderClass(p.estado)} p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs text-slate-500">${p.id}</span>
+                <span class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border ${b.cls}">${b.emoji} ${p.estado}</span>
+                ${alert ? '<span class="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">⚠ Vitales fuera de rango</span>' : ''}
+              </div>
+              <h3 class="mt-1 text-lg font-semibold">${p.name} <span class="text-slate-500 font-normal text-sm">${p.age} años</span></h3>
+            </div>
+            <div class="text-right text-xs font-mono text-slate-600">
+              <div>PA ${p.sys}/${p.dia}</div>
+              <div>T° ${p.temp.toFixed(1)}°C</div>
+              <div>Ing. ${p.ingreso}</div>
+            </div>
+          </div>
+          <p class="mt-2 text-sm text-slate-700">${p.note}</p>
+          <p class="mt-2 text-sm font-semibold text-clinic-800">→ Acción sugerida: ${p.action}</p>
+        </article>`;
+    }
+
+    function getFiltered() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const estado = document.getElementById('filter-estado').value;
+      const onlyAlerts = document.getElementById('filter-alertas').checked;
+
+      return patients
+        .filter(p => estado === 'ALL' || p.estado === estado)
+        .filter(p => !onlyAlerts || vitalAlert(p))
+        .filter(p => !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))
+        .sort((a, b) => SEVERITY_ORDER[a.estado] - SEVERITY_ORDER[b.estado] || a.name.localeCompare(b.name));
+    }
+
+    function render() {
+      const list = getFiltered();
+      const container = document.getElementById('patient-list');
+      const empty = document.getElementById('empty-state');
+      updateKpis(list);
+      renderActions(list);
+      if (!list.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      container.innerHTML = list.map(card).join('');
+    }
+
+    ['search', 'filter-estado', 'filter-alertas'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+      document.getElementById(id).addEventListener('change', render);
+    });
+
+    renderResources();
+    renderDoctors();
+    render();
+  </script>
+</body>
+</html>
